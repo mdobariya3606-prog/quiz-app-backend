@@ -1,13 +1,7 @@
 package com.quizApp.Quiz.App.dto;
 
-public class RegistrationDTO {
-    private String userName;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
-    public String getUserName() {
-        return userName;
-    }
-
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
+public record RegistrationDTO(@NotBlank @Size(max = 50) String userName) {
 }

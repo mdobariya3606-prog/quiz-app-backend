@@ -1,43 +1,54 @@
 package com.quizApp.Quiz.App.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 @Entity
 @Table(name = "question_bank")
 public class QuestionBank {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long questionId;
 
+    @NotBlank
+    @Column(nullable = false, length = 1000)
     private String question;
+
+    @NotBlank
     private String a;
+
+    @NotBlank
     private String b;
+
+    @NotBlank
     private String c;
+
+    @NotBlank
     private String d;
+
+    /** Accepted when adding questions, but never included in a response. */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @NotNull
+    @Pattern(regexp = "[abcd]", message = "must be a, b, c or d")
+    @Column(nullable = false, length = 1)
     private String answer;
 
-    public String getFullAnswer(String answer) {
-        switch (answer) {
-            case "a" -> {
-                return getA();
-            }
-            case "b" -> {
-                return getB();
-            }
-            case "c" -> {
-                return getC();
-            }
-            case "d" -> {
-                return getD();
-            }
-        }
-        return null;
+    /** The text behind an option letter. */
+    public String textOf(String option) {
+        return switch (option) {
+            case "a" -> a;
+            case "b" -> b;
+            case "c" -> c;
+            case "d" -> d;
+            default -> throw new IllegalArgumentException("Unknown option " + option);
+        };
     }
 
-    public QuestionBank() {
-    }
-
-    public long getQuestionId() {
+    public Long getQuestionId() {
         return questionId;
     }
 

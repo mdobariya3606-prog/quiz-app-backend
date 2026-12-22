@@ -1,15 +1,17 @@
 package com.quizApp.Quiz.App.repository;
 
 import com.quizApp.Quiz.App.model.User;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
-@Repository
-public interface UserRepository extends JpaRepository<User, Long> {
+import java.util.Optional;
 
-    boolean existsByUserName(String userName);
+public interface UserRepository extends JpaRepository<User, String> {
 
-    boolean existsById(long userId);
-
-    User findByUserName(String userName);
+    /** One request at a time per player, so double clicks can't draw two questions. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.userId = ?1")
+    Optional<User> findForUpdate(String userId);
 }
