@@ -1,40 +1,9 @@
 package com.quizApp.Quiz.App.dto;
 
-public class SubmitAnswerDTO {
-    private Long userId;
-    private Long questionId;
-    private String userAnswer;
-    private String trueAnswer;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
-    public Long getQuestionId() {
-        return questionId;
-    }
-
-    public void setQuestionId(Long questionId) {
-        this.questionId = questionId;
-    }
-
-    public String getUserAnswer() {
-        return userAnswer;
-    }
-
-    public void setUserAnswer(String userAnswer) {
-        this.userAnswer = userAnswer;
-    }
-
-    public String getTrueAnswer() {
-        return trueAnswer;
-    }
-
-    public void setTrueAnswer(String trueAnswer) {
-        this.trueAnswer = trueAnswer;
-    }
+public record SubmitAnswerDTO(@NotBlank String userId, @NotNull Long questionId,
+                              @NotNull @Pattern(regexp = "[abcd]", message = "must be a, b, c or d") String userAnswer) {
 }

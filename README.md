@@ -1,157 +1,37 @@
-# Quiz Application API
+# Quiz App Backend
 
-Backend REST API for conducting quizzes with random question generation, answer validation, and score tracking.
+A Spring Boot API for running quizzes. Each player gets a round of random questions with no repeats, instant feedback, and a scored summary at the end.
 
-The system ensures each user receives unique questions and maintains quiz history for performance evaluation.
+## Fair play
 
----
+- Correct answers are never included in a question or a listing.
+- Only the first answer counts, and only for a question the player was actually given.
+- Asking for the next question before answering returns the same one, so refreshing can't skip a hard question.
+- Players are identified by a random ID that only they receive.
 
-## Features
+## Run it
 
-- User registration with unique ID generation
-- Random question selection
-- Prevent repeated questions for same user
-- Submit answers and calculate score
-- Store question attempt history
-- Track correct and incorrect answers
-- REST API architecture
+Needs Java 17+ and MySQL 8.
 
----
+```bash
+export DB_USERNAME=root DB_PASSWORD=your-password
+export QUIZ_ADMIN_KEY=choose-one
+./mvnw spring-boot:run
+```
 
-## Tech Stack
+A round has 5 questions; change that with `QUIZ_QUESTIONS_PER_ROUND`. Coming from an earlier version? Start with an empty database, because the tables have changed. Tests use an in-memory database: `./mvnw test`
 
-Java  
-Spring Boot  
-Spring Data JPA  
-Hibernate  
-MySQL  
-Maven  
+## API
 
----
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/questions` | Add questions (needs the `X-Admin-Key` header) |
+| `POST` | `/quiz/start` | Begin a round: `{"userName": "Asha"}`. Returns your `userId` |
+| `POST` | `/quiz/{userId}/next` | Get the next question |
+| `POST` | `/quiz/answer` | Answer: `{"userId": "...", "questionId": 1, "userAnswer": "b"}` |
+| `GET` | `/quiz/{userId}/result` | Score and answers so far |
 
-## Architecture
-
-Controller → Service → Repository → Database
-
-Controller
-Handles API requests
-
-Service
-Contains quiz logic and scoring rules
-
-Repository
-Handles database operations
-
-Entity
-Represents database tables
-
-DTO
-Controls request and response structure
-
----
-
-## Entities
-
-User
-Stores user details and score
-
-QuestionBank
-Stores quiz questions and options
-
-QuestionInfo
-Stores user's attempted questions and results
-
----
-
-## API Endpoints
-
-### User
-
-POST /user/start
-Register user and start quiz
-
-GET /user
-Get all users
-
----
-
-### Questions
-
-POST /questionBank
-Add questions to database
-
-GET /questionBank
-Get all questions
-
-GET /questionBank/{userId}
-Get random question for user
-
-PUT /questionBank/submit
-Submit answer and check correctness
-
----
-
-## Quiz Flow
-
-1. User registers
-2. System generates unique user ID
-3. User receives random question
-4. System prevents duplicate questions
-5. User submits answer
-6. Score updates automatically
-7. Quiz history stored in database
-
----
-
-## Example JSON
-
-### Register user
-
-POST /user/start
-
-{
-"userName": "Meet"
-}
-
----
-
-### Submit answer
-
-PUT /questionBank/submit
-
-{
-"userId": 101,
-"questionId": 5,
-"userAnswer": "a"
-}
-
----
-
-## Learning Outcomes
-
-DTO usage
-Entity relationships
-Random question generation logic
-Score tracking logic
-REST API design
-Database mapping
-Service layer architecture
-
----
-
-## Difficulty Level
-
-Medium
-
-Covers business logic beyond CRUD by implementing quiz flow, scoring, and user-specific question tracking.
-
----
-
-## Future Improvements
-
-Timer based quiz
-Leaderboard
-JWT authentication
-Pagination for questions
-Category based quizzes
-Difficulty levels
+```bash
+curl -X POST localhost:8080/questions -H 'Content-Type: application/json' -H 'X-Admin-Key: choose-one' \
+     -d '[{"question":"What is 2 + 2?","a":"3","b":"4","c":"5","d":"6","answer":"b"}]'
+```
